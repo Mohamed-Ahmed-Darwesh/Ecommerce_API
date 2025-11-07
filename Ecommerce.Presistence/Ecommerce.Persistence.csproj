@@ -15,4 +15,8 @@
     <ProjectReference Include="..\Ecommerce.Services\Ecommerce.Services.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Data\DataSeeding\JSON_Files\" />
+  </ItemGroup>
+
 </Project>

@@ -18,7 +18,7 @@ namespace Ecommerce.Persistence.Data.Configurations
                 .HasMaxLength(100);
             builder.Property(p => p.PictureUrl)
                 .IsRequired()
-                .HasMaxLength(200);
+                .HasColumnType("nvarchar(200)");
             builder.Property(p => p.Description)
                 .IsRequired()
                 .HasMaxLength(500);
@@ -26,10 +26,10 @@ namespace Ecommerce.Persistence.Data.Configurations
                 .HasPrecision(18,2);
             builder.HasOne(p => p.ProductType)
                 .WithMany()
-                .HasForeignKey(p => p.ProductTypeId);
+                .HasForeignKey(p => p.TypeId);
             builder.HasOne(p => p.ProductBrand)
                 .WithMany()
-                .HasForeignKey(p=> p.ProductBrandId);
+                .HasForeignKey(p=> p.BrandId);
         }
     }
 }

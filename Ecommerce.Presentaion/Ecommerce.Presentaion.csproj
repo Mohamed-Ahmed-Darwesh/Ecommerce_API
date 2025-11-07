@@ -10,5 +10,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Ecommerce.ServicesAbstraction\Ecommerce.ServicesAbstraction.csproj" />
   </ItemGroup>
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
 
 </Project>

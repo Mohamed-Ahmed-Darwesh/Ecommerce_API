@@ -15,9 +15,9 @@ namespace Ecommerce.Domain.Entities.ProductEntites
 
 
 
-        public int ProductTypeId { get; set; }
+        public int TypeId { get; set; }
         public ProductType ProductType { get; set; }
-        public int ProductBrandId { get; set; }
+        public int BrandId { get; set; }
         public ProductBrand ProductBrand { get; set; }
     }
 }

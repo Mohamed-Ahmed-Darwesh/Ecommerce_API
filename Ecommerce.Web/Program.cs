@@ -1,15 +1,25 @@
-
+using Ecommerce.Domain.Contracts;
+using Ecommerce.Persistence.Data.DataSeeding;
 using Ecommerce.Persistence.Data.DbContexts;
+using Ecommerce.Persistence.Repos;
+using Ecommerce.Services.MappingProfiles;
+using Ecommerce.ServicesAbstraction.Services;
+using Mapster;
+using MapsterMapper;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Ecommerce.Services.Services;
+using Ecommerce.Services.MappingProfiles;
+
 
 namespace Ecommerce.Web
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
             // Add services to the container.
 
             builder.Services.AddControllers();
@@ -19,19 +29,39 @@ namespace Ecommerce.Web
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
+            
+
+
+            builder.Services.AddSwaggerGen();
+            builder.Services.AddScoped<IDataInitializer,DataInitializer>();
+            builder.Services.AddScoped<IProductService,ProductService>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            MapsterRegister.RegisterMappings(builder.Configuration.GetSection("URLs")["BaseUrl"]);
+            builder.Services.AddSingleton(TypeAdapterConfig.GlobalSettings);
+            builder.Services.AddScoped<IMapper, ServiceMapper>();
+
 
             var app = builder.Build();
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI();
+            }
 
+            await using var scope = app.Services.CreateAsyncScope();
+                var DataInitializer = scope.ServiceProvider.GetRequiredService<IDataInitializer>();
+                await DataInitializer.Initialize();
+            
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
             }
-
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
+            app.UseStaticFiles();
 
             app.MapControllers();
 
