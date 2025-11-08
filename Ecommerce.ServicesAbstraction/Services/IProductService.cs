@@ -1,4 +1,5 @@
-﻿using Ecommerce.Shared.ProductDTOs;
+﻿using Ecommerce.Shared;
+using Ecommerce.Shared.ProductDTOs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +11,7 @@ namespace Ecommerce.ServicesAbstraction.Services
     public interface IProductService
     {
         Task<ProductDTO> GetProductByIdAsync(int productId);
-        Task<IEnumerable<ProductDTO>> GetAllProductsAsync();
+        Task<PaginatedResult<ProductDTO>> GetAllProductsAsync(ProductQueryParams productQueryParams);
         Task<IEnumerable<BrandDTO>> GetAllBrandsAsync();
         Task<IEnumerable<TypeDTO>> GetAllTypeAsync();
     }

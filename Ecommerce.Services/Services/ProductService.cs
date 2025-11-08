@@ -1,7 +1,7 @@
-﻿
-using Ecommerce.Domain.Contracts;
+﻿using Ecommerce.Domain.Contracts;
 using Ecommerce.Domain.Entities.ProductEntites;
 using Ecommerce.ServicesAbstraction.Services;
+using Ecommerce.Shared;
 using Ecommerce.Shared.ProductDTOs;
 using Mapster;
 using System;
@@ -26,21 +26,30 @@ namespace Ecommerce.Services.Services
             return Brands.Adapt<IEnumerable<BrandDTO>>();
         }
 
-        public async Task<IEnumerable<ProductDTO>> GetAllProductsAsync()
-        {
-            var Specifications = new Specifications.Product_Type_Brand_Specification();
-            var products = await unitOfWork.GetRepository<Product, int>().GetAllAsync(Specifications);
-            return products.Adapt<IEnumerable<ProductDTO>>();
-        }
-
         public async Task<IEnumerable<TypeDTO>> GetAllTypeAsync()
         {
             var Types = await unitOfWork.GetRepository<ProductType, int>().GetAllAsync();
             return Types.Adapt<IEnumerable<TypeDTO>>();
         }
+        public async Task<PaginatedResult<ProductDTO>> GetAllProductsAsync(ProductQueryParams productQueryParams)
+        {
+            var Specifications = new Specifications.ProductTypeBrandSpecification(productQueryParams);
+            var products = await unitOfWork.GetRepository<Product, int>().GetAllAsync(Specifications);
+            IEnumerable<ProductDTO>? Data = products.Adapt<IEnumerable<ProductDTO>>();
+            var CountSpec = new Specifications.ProductCountSpecification(productQueryParams);
+            var TotalCount = await unitOfWork.GetRepository<Product, int>().CountAsync(CountSpec);
+            return new PaginatedResult<ProductDTO>
+            (
+                productQueryParams.PageIndex,
+                Data.Count(),
+                TotalCount,
+                Data
+            );
+        }
+
         public async Task<ProductDTO> GetProductByIdAsync(int productId)
         {
-            var Specifications = new Specifications.Product_Type_Brand_Specification(productId);
+            var Specifications = new Specifications.ProductTypeBrandSpecification(productId);
             var products = await unitOfWork.GetRepository<Product, int>().GetByIdAsync(Specifications);
             return products.Adapt<ProductDTO>();
         }
