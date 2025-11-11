@@ -1,5 +1,5 @@
 ﻿using Ecommerce.Domain.Entities.ProductEntites;
-using Ecommerce.Shared.ProductDTOs;
+using Ecommerce.Shared.DTOs.ProductDTOs;
 using Mapster;
 using Microsoft.Extensions.Configuration;
 using System;

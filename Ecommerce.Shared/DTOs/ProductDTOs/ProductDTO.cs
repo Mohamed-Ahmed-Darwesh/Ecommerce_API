@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Ecommerce.Shared.ProductDTOs
+namespace Ecommerce.Shared.DTOs.ProductDTOs
 {
     public class ProductDTO
     {

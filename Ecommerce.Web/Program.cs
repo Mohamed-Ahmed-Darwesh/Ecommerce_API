@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Ecommerce.Services.Services;
 using Ecommerce.Services.MappingProfiles;
+using StackExchange.Redis;
 
 
 namespace Ecommerce.Web
@@ -40,6 +41,15 @@ namespace Ecommerce.Web
             MapsterRegister.RegisterMappings(builder.Configuration.GetSection("URLs")["BaseUrl"]);
             builder.Services.AddSingleton(TypeAdapterConfig.GlobalSettings);
             builder.Services.AddScoped<IMapper, ServiceMapper>();
+
+            builder.Services.AddSingleton<IConnectionMultiplexer>(SP =>
+            {
+                return ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("RedisConnection")!);
+            });
+
+            builder.Services.AddScoped<IBasketRepo, BasketRepo>();
+            builder.Services.AddScoped<IBasketService, BasketService>();
+
 
 
             var app = builder.Build();

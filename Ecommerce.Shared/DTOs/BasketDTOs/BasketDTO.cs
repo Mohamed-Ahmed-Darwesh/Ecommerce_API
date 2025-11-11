@@ -1,0 +1,11 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Ecommerce.Shared.DTOs.BasketDTOs
+{
+    public record BasketDTO(string Id, List<BasketItemDTO> BasketItems);
+
+}

@@ -1,6 +1,6 @@
 ﻿using Ecommerce.ServicesAbstraction.Services;
 using Ecommerce.Shared;
-using Ecommerce.Shared.ProductDTOs;
+using Ecommerce.Shared.DTOs.ProductDTOs;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;

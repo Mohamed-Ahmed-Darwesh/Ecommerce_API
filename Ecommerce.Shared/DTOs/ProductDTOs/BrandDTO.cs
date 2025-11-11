@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Ecommerce.Shared.ProductDTOs
+namespace Ecommerce.Shared.DTOs.ProductDTOs
 {
-    public class TypeDTO
+    public class BrandDTO
     {
         public int Id { get; set; }
         public string Name { get; set; }

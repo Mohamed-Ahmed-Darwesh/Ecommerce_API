@@ -1,5 +1,5 @@
 ﻿using Ecommerce.Shared;
-using Ecommerce.Shared.ProductDTOs;
+using Ecommerce.Shared.DTOs.ProductDTOs;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -2,7 +2,7 @@
 using Ecommerce.Domain.Entities.ProductEntites;
 using Ecommerce.ServicesAbstraction.Services;
 using Ecommerce.Shared;
-using Ecommerce.Shared.ProductDTOs;
+using Ecommerce.Shared.DTOs.ProductDTOs;
 using Mapster;
 using System;
 using System.Collections.Generic;
