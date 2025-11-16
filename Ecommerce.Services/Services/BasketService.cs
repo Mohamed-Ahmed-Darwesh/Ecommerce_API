@@ -1,5 +1,6 @@
 ﻿using Ecommerce.Domain.Contracts;
 using Ecommerce.Domain.Entities.BasketModule;
+using Ecommerce.Services.Exceptions;
 using Ecommerce.ServicesAbstraction.Services;
 using Ecommerce.Shared.DTOs.BasketDTOs;
 using Mapster;
@@ -37,6 +38,8 @@ namespace Ecommerce.Services.Services
         public async Task<BasketDTO> GetBasketByIdAsync(string basketId)
         {
             var Basket = await _basketRepo.GetCustomerBasketAsync(basketId);
+            if (Basket == null)
+                throw new BasketNotFoundException(basketId);
             return Basket.Adapt<BasketDTO>();
         }
     }

@@ -1,5 +1,6 @@
 ﻿using Ecommerce.Domain.Contracts;
 using Ecommerce.Domain.Entities.ProductEntites;
+using Ecommerce.Services.Exceptions;
 using Ecommerce.ServicesAbstraction.Services;
 using Ecommerce.Shared;
 using Ecommerce.Shared.DTOs.ProductDTOs;
@@ -51,6 +52,8 @@ namespace Ecommerce.Services.Services
         {
             var Specifications = new Specifications.ProductTypeBrandSpecification(productId);
             var products = await unitOfWork.GetRepository<Product, int>().GetByIdAsync(Specifications);
+            if (products == null)
+                throw new ProductNotFoundException(productId);
             return products.Adapt<ProductDTO>();
         }
     }

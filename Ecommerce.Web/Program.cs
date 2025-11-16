@@ -12,6 +12,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Ecommerce.Services.Services;
 using Ecommerce.Services.MappingProfiles;
 using StackExchange.Redis;
+using Ecommerce.Persistence.Caching;
+using Ecommerce.Web.MiddleWare;
+using Microsoft.AspNetCore.Mvc;
+using Ecommerce.Web.Factories;
 
 
 namespace Ecommerce.Web
@@ -49,10 +53,17 @@ namespace Ecommerce.Web
 
             builder.Services.AddScoped<IBasketRepo, BasketRepo>();
             builder.Services.AddScoped<IBasketService, BasketService>();
-
-
+            builder.Services.AddScoped<ICachingService, CachingService>();
+            builder.Services.Configure<ApiBehaviorOptions>(options =>
+            {
+                options.InvalidModelStateResponseFactory = ApiResponseFactory.CreateApiValueResponse;
+            });
 
             var app = builder.Build();
+
+            app.UseMiddleware<ExceptionHandlerMiddleWare>();
+
+
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
