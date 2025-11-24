@@ -3,6 +3,7 @@ using Ecommerce.Domain.Entities.ProductEntites;
 using Ecommerce.Services.Exceptions;
 using Ecommerce.ServicesAbstraction.Services;
 using Ecommerce.Shared;
+using Ecommerce.Shared.CommonExceptions;
 using Ecommerce.Shared.DTOs.ProductDTOs;
 using Mapster;
 using System;
@@ -47,13 +48,12 @@ namespace Ecommerce.Services.Services
                 Data
             );
         }
-
-        public async Task<ProductDTO> GetProductByIdAsync(int productId)
+         public async Task<ProductDTO> GetProductByIdAsync(int productId)
         {
             var Specifications = new Specifications.ProductTypeBrandSpecification(productId);
             var products = await unitOfWork.GetRepository<Product, int>().GetByIdAsync(Specifications);
             if (products == null)
-                throw new ProductNotFoundException(productId);
+                Error.NotFound("Product.NotFound", $"Product with Id {productId} is not found");
             return products.Adapt<ProductDTO>();
         }
     }

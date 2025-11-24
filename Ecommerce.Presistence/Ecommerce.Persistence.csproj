@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Folder Include="Data\DataSeeding\JSON_Files\" />
+    <Folder Include="IdentityData\Migrations\" />
   </ItemGroup>
 
 </Project>

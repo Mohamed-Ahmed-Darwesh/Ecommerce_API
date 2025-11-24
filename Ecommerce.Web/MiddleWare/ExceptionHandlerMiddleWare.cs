@@ -1,24 +1,25 @@
-﻿
-using Ecommerce.Services.Exceptions;
+﻿using Ecommerce.Services.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ecommerce.Web.MiddleWare
 {
-    public class ExceptionHandlerMiddleWare 
+    public class ExceptionHandlerMiddleWare
     {
         private readonly RequestDelegate _next;
-        private readonly ILogger _logger;
+        private readonly ILogger<ExceptionHandlerMiddleWare> _logger;
 
-        public ExceptionHandlerMiddleWare(RequestDelegate next , ILogger<ExceptionHandlerMiddleWare> logger)
+        public ExceptionHandlerMiddleWare(RequestDelegate next, ILogger<ExceptionHandlerMiddleWare> logger)
         {
             _next = next;
             _logger = logger;
         }
-        public async Task InvokeAsync(HttpContext context, RequestDelegate next)
+
+        public async Task InvokeAsync(HttpContext context)
         {
             try
             {
-                await _next.Invoke(context);
+                await _next(context);
+
                 await HandleNotFoundAsync(context);
             }
             catch (Exception ex)
@@ -28,14 +29,15 @@ namespace Ecommerce.Web.MiddleWare
                 var problemDetails = new ProblemDetails
                 {
                     Status = ex switch
-                {
-                    NotFoundException _=> StatusCodes.Status404NotFound,
-                    _ => 500
-                },
+                    {
+                        NotFoundException _ => StatusCodes.Status404NotFound,
+                        _ => 500
+                    },
                     Title = "An unexpected error occurred!",
                     Detail = ex.Message,
                     Instance = context.Request.Path
                 };
+
                 context.Response.StatusCode = problemDetails.Status.Value;
                 await context.Response.WriteAsJsonAsync(problemDetails);
             }
@@ -43,7 +45,8 @@ namespace Ecommerce.Web.MiddleWare
 
         private static async Task HandleNotFoundAsync(HttpContext context)
         {
-            if (context.Response.StatusCode == StatusCodes.Status404NotFound)
+            if (context.Response.StatusCode == StatusCodes.Status404NotFound &&
+                !context.Response.HasStarted)
             {
                 var problemDetails = new ProblemDetails
                 {
@@ -52,6 +55,7 @@ namespace Ecommerce.Web.MiddleWare
                     Detail = $"The EndPoint : '{context.Request.Path}' was not found.",
                     Instance = context.Request.Path
                 };
+
                 await context.Response.WriteAsJsonAsync(problemDetails);
             }
         }

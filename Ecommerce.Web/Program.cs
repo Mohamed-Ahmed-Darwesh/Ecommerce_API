@@ -16,6 +16,13 @@ using Ecommerce.Persistence.Caching;
 using Ecommerce.Web.MiddleWare;
 using Microsoft.AspNetCore.Mvc;
 using Ecommerce.Web.Factories;
+using Ecommerce.Persistence.IdentityData.DbContexts;
+using Ecommerce.Domain.Entities.IdentityModule;
+using Microsoft.AspNetCore.Identity;
+using Ecommerce.Persistence.IdentityData.DataSeeding;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 
 namespace Ecommerce.Web
@@ -34,31 +41,53 @@ namespace Ecommerce.Web
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
-            
 
 
-            builder.Services.AddSwaggerGen();
-            builder.Services.AddScoped<IDataInitializer,DataInitializer>();
-            builder.Services.AddScoped<IProductService,ProductService>();
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
-            MapsterRegister.RegisterMappings(builder.Configuration.GetSection("URLs")["BaseUrl"]);
-            builder.Services.AddSingleton(TypeAdapterConfig.GlobalSettings);
-            builder.Services.AddScoped<IMapper, ServiceMapper>();
-
+            builder.Services.AddDbContext<StoreIdentityDbContext>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection"));
+            });
             builder.Services.AddSingleton<IConnectionMultiplexer>(SP =>
             {
                 return ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("RedisConnection")!);
             });
-
+            builder.Services.AddSwaggerGen();
+            builder.Services.AddKeyedScoped<IDataInitializer,DataInitializer>("Default");
+            builder.Services.AddKeyedScoped<IDataInitializer,IdentityDataSeeder>("Identity");
+            builder.Services.AddScoped<IProductService,ProductService>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            MapsterRegister.RegisterMappings(builder.Configuration.GetSection("URLs")["BaseUrl"]);
+            builder.Services.AddSingleton(TypeAdapterConfig.GlobalSettings);
+            builder.Services.AddScoped<IMapper, ServiceMapper>();
             builder.Services.AddScoped<IBasketRepo, BasketRepo>();
             builder.Services.AddScoped<IBasketService, BasketService>();
             builder.Services.AddScoped<ICachingService, CachingService>();
+            builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
             builder.Services.Configure<ApiBehaviorOptions>(options =>
             {
                 options.InvalidModelStateResponseFactory = ApiResponseFactory.CreateApiValueResponse;
             });
-
+            builder.Services.AddIdentityCore<ApplicationUser>()
+                .AddRoles<IdentityRole>()
+                .AddEntityFrameworkStores<StoreIdentityDbContext>();
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            }).AddJwtBearer(options =>
+            {
+                options.SaveToken = true;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = builder.Configuration["JWTOptions:issuer"],
+                    ValidAudience = builder.Configuration["JWTOptions:audience"],
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+                };
+            });
             var app = builder.Build();
 
             app.UseMiddleware<ExceptionHandlerMiddleWare>();
@@ -71,8 +100,10 @@ namespace Ecommerce.Web
             }
 
             await using var scope = app.Services.CreateAsyncScope();
-                var DataInitializer = scope.ServiceProvider.GetRequiredService<IDataInitializer>();
+                var DataInitializer = scope.ServiceProvider.GetRequiredKeyedService<IDataInitializer>("Default");
                 await DataInitializer.Initialize();
+                var IdentityDataInitializer = scope.ServiceProvider.GetRequiredKeyedService<IDataInitializer>("Identity");
+                await IdentityDataInitializer.Initialize();
             
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
@@ -80,7 +111,7 @@ namespace Ecommerce.Web
                 app.MapOpenApi();
             }
             app.UseHttpsRedirection();
-
+            app.UseAuthentication();
             app.UseAuthorization();
             app.UseStaticFiles();
 

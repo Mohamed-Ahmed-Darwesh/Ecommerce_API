@@ -11,9 +11,8 @@ using System.Threading.Tasks;
 
 namespace Ecommerce.Presentaion.Controllers
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class ProductController :ControllerBase
+
+    public class ProductController :ApiBaseController
     {
         private readonly IProductService _productService;
 
@@ -26,7 +25,7 @@ namespace Ecommerce.Presentaion.Controllers
         public async Task<ActionResult<PaginatedResult<ProductDTO>>> GetAllProducts([FromQuery]ProductQueryParams productQueryParams)
         {
             var products = await _productService.GetAllProductsAsync(productQueryParams);
-            return Ok(products);
+            return HandleResult<PaginatedResult<ProductDTO>>(products);
 
         }
         [HttpGet("{id}")]
@@ -37,7 +36,7 @@ namespace Ecommerce.Presentaion.Controllers
             {
                 return NotFound();
             }
-            return Ok(product);
+            return HandleResult<ProductDTO>(product);
         }
 
         [HttpGet("brands")]
